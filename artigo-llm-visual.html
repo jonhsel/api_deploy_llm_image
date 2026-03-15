@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Visão Jurídica Automatizada — Deploy de LLM Multimodal On-Premise · CAOJÚRI · MPMA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,600;1,8..60,300;1,8..60,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ink:        #111111;
+      --ink-light:  #444444;
+      --bg:         #ffffff;
+      --warm-mid:   #f7f7f7;
+      --accent:     #1a3a7c;
+      --accent-2:   #c0000a;
+      --accent-3:   #2a6bbe;
+      --rule:       #dddddd;
+      --code-bg:    #1e1e1e;
+      --code-text:  #f1f1f1;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Source Serif 4', Georgia, serif;
+      font-size: 18px;
+      line-height: 1.8;
+      font-weight: 300;
+    }
+
+    /* ── HEADER ── */
+    header {
+      background: var(--ink);
+      color: #fff;
+      padding: 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .header-noise {
+      position: absolute; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      opacity: 0.6;
+    }
+
+    header::after {
+      content: '';
+      position: absolute;
+      top: 0; right: 0;
+      width: 300px; height: 300px;
+      background: radial-gradient(circle at top right, rgba(26,58,124,0.25) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    header::before {
+      content: '🔍';
+      position: absolute;
+      bottom: -30px; right: 40px;
+      font-size: 14rem;
+      opacity: 0.03;
+      color: #fff;
+      line-height: 1;
+      pointer-events: none;
+    }
+
+    .header-inner {
+      position: relative;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 72px 40px 60px;
+    }
+
+    .header-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #6a9fd8;
+      margin-bottom: 28px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .header-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: #6a9fd8;
+      opacity: 0.45;
+      max-width: 80px;
+    }
+
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.1rem, 5vw, 3.6rem);
+      font-weight: 900;
+      line-height: 1.12;
+      letter-spacing: -0.01em;
+      color: #fff;
+      margin-bottom: 20px;
+    }
+
+    h1 em {
+      font-style: italic;
+      color: #6a9fd8;
+    }
+
+    .header-subtitle {
+      color: rgba(255,255,255,0.55);
+      font-size: 1.3rem;
+      margin-bottom: 36px;
+      line-height: 1.6;
+      font-weight: 300;
+    }
+
+    .header-logos {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      margin-bottom: 36px;
+      padding: 20px 24px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 4px;
+      flex-wrap: wrap;
+    }
+
+    .header-logos-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.3);
+    }
+
+    .logo-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-badge .badge-icon {
+      font-size: 1.8rem;
+    }
+
+    .logo-badge .badge-text {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .logo-badge .badge-sub {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.4);
+    }
+
+    .logo-sep {
+      width: 1px;
+      height: 36px;
+      background: rgba(255,255,255,0.1);
+    }
+
+    .byline {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      border-top: 1px solid rgba(255,255,255,0.12);
+      padding-top: 24px;
+    }
+
+    .byline-avatar {
+      width: 46px; height: 46px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Playfair Display', serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .byline-text {
+      font-size: 14px;
+      color: rgba(255,255,255,0.65);
+      font-style: italic;
+    }
+
+    .byline-text strong {
+      display: block;
+      color: #fff;
+      font-style: normal;
+      font-weight: 600;
+      font-size: 15px;
+    }
+
+    #progress {
+      position: fixed; top: 0; left: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-3));
+      width: 0%;
+      z-index: 999;
+      transition: width 0.1s linear;
+    }
+
+    nav.toc {
+      background: var(--warm-mid);
+      border-left: 3px solid var(--accent);
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 28px 40px;
+    }
+
+    nav.toc h2 {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 16px;
+    }
+
+    nav.toc ol {
+      list-style: none;
+      counter-reset: toc;
+    }
+
+    nav.toc li {
+      counter-increment: toc;
+      display: flex;
+      gap: 12px;
+      align-items: baseline;
+      padding: 4px 0;
+      border-bottom: 1px dotted var(--rule);
+    }
+
+    nav.toc li:last-child { border-bottom: none; }
+
+    nav.toc li::before {
+      content: counter(toc, decimal-leading-zero);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    nav.toc a {
+      color: var(--ink-light);
+      text-decoration: none;
+      font-size: 15px;
+      font-weight: 300;
+      transition: color 0.2s;
+    }
+
+    nav.toc a:hover { color: var(--accent); }
+
+    .article-body {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 64px 40px 80px;
+    }
+
+    .lead {
+      font-size: 1.2em;
+      font-weight: 300;
+      line-height: 1.7;
+      color: var(--ink-light);
+      border-bottom: 1px solid var(--rule);
+      padding-bottom: 40px;
+      margin-bottom: 56px;
+    }
+
+    .lead strong { color: var(--ink); font-weight: 600; }
+
+    h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.5rem, 3vw, 2rem);
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--ink);
+      margin: 64px 0 24px;
+      padding-top: 48px;
+      border-top: 2px solid var(--ink);
+      position: relative;
+    }
+
+    h2::before {
+      content: attr(data-num);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.25rem;
+      font-style: italic;
+      font-weight: 400;
+      color: var(--accent);
+      margin: 40px 0 16px;
+    }
+
+    p { margin-bottom: 1.5em; }
+    p:last-child { margin-bottom: 0; }
+
+    strong { font-weight: 600; color: var(--ink); }
+    em { font-style: italic; }
+
+    .layers-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0;
+      margin: 36px 0 48px;
+      border: 1px solid var(--rule);
+      overflow: hidden;
+    }
+
+    .layer-card {
+      padding: 26px 20px;
+      border-right: 1px solid var(--rule);
+      position: relative;
+      background: #fff;
+      transition: background 0.2s;
+    }
+
+    .layer-card:last-child { border-right: none; }
+    .layer-card:hover { background: #f0f4ff; }
+
+    .layer-card::before {
+      content: '';
+      display: block;
+      height: 3px;
+      width: 100%;
+      position: absolute;
+      top: 0; left: 0;
+      background: var(--accent);
+      opacity: 0.25;
+    }
+
+    .layer-card:nth-child(1)::before { opacity: 0.2; }
+    .layer-card:nth-child(2)::before { opacity: 0.4; }
+    .layer-card:nth-child(3)::before { opacity: 0.6; }
+    .layer-card:nth-child(4)::before { opacity: 0.9; }
+
+    .layer-icon {
+      font-size: 1.8rem;
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .layer-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .layer-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 8px;
+    }
+
+    .layer-desc {
+      font-size: 13px;
+      color: var(--ink-light);
+      line-height: 1.6;
+    }
+
+    .flow-steps {
+      counter-reset: step;
+      list-style: none;
+      margin: 28px 0;
+    }
+
+    .flow-steps li {
+      counter-increment: step;
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--rule);
+      font-size: 15.5px;
+      line-height: 1.65;
+    }
+
+    .flow-steps li:last-child { border-bottom: none; }
+
+    .flow-steps li::before {
+      content: counter(step, decimal-leading-zero);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--accent);
+      flex-shrink: 0;
+      padding-top: 3px;
+      min-width: 24px;
+    }
+
+    .tech-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+      margin: 36px 0 48px;
+    }
+
+    .tech-card {
+      background: #fff;
+      border: 1px solid var(--rule);
+      border-top: 4px solid var(--rule);
+      padding: 24px 20px;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .tech-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.07);
+    }
+
+    .tech-card.huggingface { border-top-color: #ff9d00; }
+    .tech-card.fastapi     { border-top-color: #009688; }
+    .tech-card.docker      { border-top-color: #2496ed; }
+    .tech-card.pytorch     { border-top-color: #ee4c2c; }
+
+    .tech-card .card-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .tech-card.huggingface .card-tag { color: #ff9d00; }
+    .tech-card.fastapi     .card-tag { color: #009688; }
+    .tech-card.docker      .card-tag { color: #2496ed; }
+    .tech-card.pytorch     .card-tag { color: #ee4c2c; }
+
+    .tech-card .card-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: var(--ink);
+    }
+
+    .tech-card .card-desc {
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: var(--ink-light);
+      font-weight: 300;
+    }
+
+    .card-divider {
+      border: none;
+      border-top: 1px dashed var(--rule);
+      margin: 12px 0;
+    }
+
+    .card-pro {
+      font-size: 13px;
+      line-height: 1.6;
+      display: flex;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+
+    .card-pro::before { content: '✓'; color: #2a7a2a; flex-shrink: 0; font-weight: 700; }
+
+    blockquote {
+      margin: 32px 0;
+      padding: 24px 28px;
+      background: var(--warm-mid);
+      border-left: 4px solid var(--accent);
+      font-style: italic;
+      color: var(--ink-light);
+      position: relative;
+    }
+
+    blockquote::before {
+      content: '\201C';
+      font-family: 'Playfair Display', serif;
+      font-size: 5rem;
+      color: var(--accent);
+      opacity: 0.15;
+      position: absolute;
+      top: -10px; left: 10px;
+      line-height: 1;
+    }
+
+    blockquote p { margin: 0; font-size: 1.05em; position: relative; }
+
+    code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82em;
+      background: #1e1e1e;
+      color: #f1f1f1;
+      padding: 2px 7px;
+      border-radius: 3px;
+    }
+
+    .code-block {
+      margin: 36px 0;
+      background: #0d1117;
+      border: 1px solid #2a2a2a;
+      overflow: hidden;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .code-block-header {
+      background: #161b22;
+      border-bottom: 1px solid #2a2a2a;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .code-dots { display: flex; gap: 6px; }
+    .code-dots span { width: 11px; height: 11px; border-radius: 50%; }
+    .code-dots span:nth-child(1) { background: #ff5f57; }
+    .code-dots span:nth-child(2) { background: #febc2e; }
+    .code-dots span:nth-child(3) { background: #28c840; }
+
+    .code-filename {
+      font-size: 11px;
+      color: #8b949e;
+      letter-spacing: 0.06em;
+      margin-left: 4px;
+    }
+
+    .code-lang {
+      margin-left: auto;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #3d8af7;
+      background: rgba(61,138,247,0.1);
+      border: 1px solid rgba(61,138,247,0.2);
+      padding: 2px 8px;
+    }
+
+    .code-body { padding: 20px 0; overflow-x: auto; }
+
+    .code-body pre {
+      margin: 0;
+      padding: 0 24px;
+      font-size: 13px;
+      line-height: 1.75;
+      color: #e6edf3;
+      tab-size: 4;
+    }
+
+    .tk-kw  { color: #ff7b72; }
+    .tk-fn  { color: #d2a8ff; }
+    .tk-str { color: #a5d6ff; }
+    .tk-num { color: #79c0ff; }
+    .tk-cmt { color: #8b949e; font-style: italic; }
+    .tk-cls { color: #ffa657; }
+    .tk-var { color: #e6edf3; }
+    .tk-attr{ color: #79c0ff; }
+    .tk-op  { color: #ff7b72; }
+    .tk-pun { color: #8b949e; }
+
+    .callout {
+      background: var(--ink);
+      color: #fff;
+      padding: 36px 40px;
+      margin: 48px 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .callout::after {
+      content: '🐳';
+      position: absolute;
+      right: 16px; bottom: -24px;
+      font-size: 8rem;
+      opacity: 0.04;
+      line-height: 1;
+      color: #fff;
+    }
+
+    .callout-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #6a9fd8;
+      margin-bottom: 12px;
+    }
+
+    .callout p {
+      font-size: 1.05em;
+      line-height: 1.75;
+      color: rgba(255,255,255,0.88);
+      margin: 0;
+    }
+
+    .callout strong { color: #6a9fd8; }
+
+    .callout-inline {
+      border-left: 4px solid var(--accent);
+      background: #f0f4ff;
+      padding: 20px 24px;
+      margin: 28px 0;
+      font-size: 15px;
+      line-height: 1.7;
+      color: var(--ink-light);
+      font-style: italic;
+    }
+
+    .callout-inline strong { color: var(--ink); font-style: normal; }
+
+    .stat-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0;
+      border: 1px solid var(--rule);
+      margin: 40px 0;
+      overflow: hidden;
+    }
+
+    @media (max-width: 600px) { .stat-strip { grid-template-columns: 1fr 1fr; } }
+
+    .stat-item {
+      padding: 28px 20px;
+      border-right: 1px solid var(--rule);
+      text-align: center;
+    }
+
+    .stat-item:last-child { border-right: none; }
+
+    .stat-value {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.8rem;
+      font-weight: 900;
+      color: var(--accent);
+      line-height: 1;
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .stat-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-light);
+      line-height: 1.5;
+    }
+
+    .ornament {
+      text-align: center;
+      margin: 48px 0;
+      color: var(--accent);
+      font-size: 1.2rem;
+      letter-spacing: 0.5em;
+      opacity: 0.35;
+      user-select: none;
+    }
+
+    hr {
+      border: none;
+      border-top: 1px solid var(--rule);
+      margin: 48px 0;
+    }
+
+    footer {
+      background: var(--ink);
+      color: rgba(255,255,255,0.5);
+      text-align: center;
+      padding: 40px;
+      font-size: 14px;
+      font-style: italic;
+    }
+
+    footer strong {
+      color: #fff;
+      font-style: normal;
+    }
+
+    .demo-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 32px;
+      margin: 40px 0;
+    }
+
+    .demo-card {
+      border: 1px solid var(--rule);
+      overflow: hidden;
+      background: #fff;
+    }
+
+    .demo-card-header {
+      background: var(--ink);
+      color: #fff;
+      padding: 16px 20px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .demo-card-body {
+      padding: 24px;
+    }
+
+    .demo-card img {
+      width: 100%;
+      height: auto;
+      border: 1px solid var(--rule);
+      margin-bottom: 20px;
+    }
+
+    .demo-question {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      background: #f0f4ff;
+      padding: 12px 16px;
+      border-left: 3px solid var(--accent);
+      margin-bottom: 16px;
+    }
+
+    .demo-response {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      background: #e8f5e9;
+      padding: 12px 16px;
+      border-left: 3px solid #2a7a2a;
+      color: var(--ink);
+    }
+
+    .demo-response::before {
+      content: '→ Resposta: ';
+      font-weight: 600;
+      color: #2a7a2a;
+    }
+
+    .use-case-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      margin: 32px 0;
+    }
+
+    .use-case-card {
+      border: 1px solid var(--rule);
+      padding: 24px;
+      border-left: 4px solid var(--accent);
+      transition: background 0.2s;
+    }
+
+    .use-case-card:hover {
+      background: #f0f4ff;
+    }
+
+    .use-case-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 8px;
+    }
+
+    .use-case-icon {
+      font-size: 1.5rem;
+      margin-right: 8px;
+    }
+
+    .use-case-desc {
+      font-size: 14px;
+      line-height: 1.7;
+      color: var(--ink-light);
+    }
+
+    .fade-in {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .fade-in.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 640px) {
+      .header-inner, .article-body { padding-left: 24px; padding-right: 24px; }
+      nav.toc { padding-left: 24px; padding-right: 24px; }
+      .tech-grid { grid-template-columns: 1fr; }
+      .callout { padding: 24px; }
+    }
+
+    /* ── DOWNLOAD BUTTON ── */
+    .download-section {
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-3) 100%);
+      padding: 48px 40px;
+      margin: 64px 0;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      border-radius: 8px;
+    }
+
+    .download-section::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      opacity: 0.3;
+    }
+
+    .download-section h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: #fff;
+      margin: 0 0 16px 0;
+      position: relative;
+      font-style: normal;
+    }
+
+    .download-section p {
+      color: rgba(255,255,255,0.85);
+      font-size: 1.05rem;
+      margin: 0 0 32px 0;
+      position: relative;
+    }
+
+    .download-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: #fff;
+      color: var(--accent);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 16px 32px;
+      border-radius: 6px;
+      text-decoration: none;
+      transition: all 0.3s ease;
+      position: relative;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+    }
+
+    .download-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+      background: #f0f4ff;
+    }
+
+    .download-btn:active {
+      transform: translateY(0);
+    }
+
+    .download-icon {
+      font-size: 1.2rem;
+    }
+
+    .file-info {
+      margin-top: 24px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.6);
+      position: relative;
+    }
+
+  </style>
+</head>
+<body>
+
+<div id="progress"></div>
+
+<!-- ── HEADER ── -->
+<header>
+  <div class="header-noise"></div>
+  <div class="header-inner">
+    <div class="header-label">Inteligência Artificial &nbsp;·&nbsp; Visão Computacional &nbsp;·&nbsp; Docker &nbsp;·&nbsp; On-Premise &nbsp;·&nbsp; Multimodal LLM</div>
+
+    <h1>Do Pixel à <em>Análise Forense Visual</em> com IA</h1>
+    <p class="header-subtitle">Como o CAOJÚRI desenvolveu e implantou um sistema de visão computacional baseado em LLM multimodal, com deploy em Docker, processamento local de imagens e API REST para análise de evidências visuais no contexto do Tribunal do Júri.</p>
+
+    <div class="header-logos">
+      <span class="header-logos-label">Stack Tecnológico</span>
+      <div class="logo-badge">
+        <span class="badge-icon">🤖</span>
+        <div>
+          <div class="badge-text">ViLT Model</div>
+          <div class="badge-sub">Vision-Language Transformer</div>
+        </div>
+      </div>
+      <div class="logo-sep"></div>
+      <div class="logo-badge">
+        <span class="badge-icon">⚡</span>
+        <div>
+          <div class="badge-text">FastAPI</div>
+          <div class="badge-sub">Framework REST</div>
+        </div>
+      </div>
+      <div class="logo-sep"></div>
+      <div class="logo-badge">
+        <span class="badge-icon">🐳</span>
+        <div>
+          <div class="badge-text">Docker</div>
+          <div class="badge-sub">Containerização</div>
+        </div>
+      </div>
+      <div class="logo-sep"></div>
+      <div class="logo-badge">
+        <span class="badge-icon">🔒</span>
+        <div>
+          <div class="badge-text">On-Premise</div>
+          <div class="badge-sub">Privacidade Total</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="byline">
+      <div class="byline-avatar">⚖️</div>
+      <div class="byline-text">
+        <strong>CAOJÚRI — Centro de Apoio Operacional do Júri</strong>
+        Ministério Público do Maranhão &nbsp;·&nbsp; Projeto de IA Aplicada ao Sistema de Justiça
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ── TABLE OF CONTENTS ── -->
+<nav class="toc" aria-label="Índice">
+  <h2>Índice</h2>
+  <ol>
+    <li><a href="#contexto">O Desafio da Análise Visual de Evidências</a></li>
+    <li><a href="#ideia">A Origem do Projeto: Visão Computacional para o Júri</a></li>
+    <li><a href="#arquitetura">Arquitetura do Sistema: API, Modelo e Container</a></li>
+    <li><a href="#modelo">Escolha do Modelo: ViLT e Visual Question Answering</a></li>
+    <li><a href="#onpremise">A Decisão On-Premise: Privacidade e Controle</a></li>
+    <li><a href="#docker">Deploy em Docker: Isolamento e Portabilidade</a></li>
+    <li><a href="#demo">Demonstração Prática: Análise de Imagens Reais</a></li>
+    <li><a href="#usecases">Casos de Uso no Tribunal do Júri</a></li>
+    <li><a href="#conclusao">Impacto e Próximos Passos</a></li>
+  </ol>
+</nav>
+
+<!-- ── ARTICLE BODY ── -->
+<article class="article-body">
+
+  <p class="lead fade-in">
+    O trabalho forense no Tribunal do Júri lida constantemente com evidências visuais — fotografias de cenas de crime, imagens de exames periciais, capturas de vídeo de câmeras de segurança, documentos visuais que precisam ser analisados, interpretados e contextualizados. Promotores e peritos precisam responder perguntas específicas sobre essas imagens: qual a cor de uma peça de roupa? Que objeto aparece em determinada posição? A pessoa está segurando algo? Este projeto nasceu da necessidade de <strong>automatizar a análise descritiva de imagens</strong> por meio de inteligência artificial, mas com um requisito não negociável: <strong>os dados não podem sair da infraestrutura do Ministério Público</strong>.
+  </p>
+
+  <!-- ── SEÇÃO 1 ── -->
+  <h2 id="contexto" data-num="01 — Contexto" class="fade-in">O Desafio da Análise Visual de Evidências</h2>
+
+  <p class="fade-in">Em casos de homicídio julgados pelo Tribunal do Júri, evidências visuais são frequentemente determinantes. Uma fotografia pode confirmar ou refutar uma versão dos fatos. Uma imagem de câmera de segurança pode localizar um suspeito no tempo e no espaço. Um exame pericial pode revelar detalhes que passam despercebidos a olho nu.</p>
+
+  <p class="fade-in">O problema é que a análise dessas imagens exige tempo, atenção e, muitas vezes, expertise especializada. Um promotor preparando uma sessão de júri pode ter centenas de imagens para revisar. Perguntas aparentemente simples — <em>"De que cor é a camiseta da pessoa na imagem?"</em> — podem demandar inspeção visual cuidadosa de dezenas de fotografias.</p>
+
+  <blockquote class="fade-in">
+    <p>E se fosse possível fazer perguntas em linguagem natural a um sistema de IA que "vê" as imagens e responde com precisão — sem enviar os dados para servidores externos, sem dependência de APIs comerciais e sem custos recorrentes?</p>
+  </blockquote>
+
+  <p class="fade-in">Esse foi o ponto de partida do projeto: construir um assistente visual baseado em LLM multimodal que processa imagens localmente, responde a perguntas específicas e opera completamente dentro da infraestrutura controlada pelo MPMA.</p>
+
+  <div class="ornament fade-in">— ✦ —</div>
+
+  <!-- ── SEÇÃO 2 ── -->
+  <h2 id="ideia" data-num="02 — A Ideia" class="fade-in">A Origem do Projeto: Visão Computacional para o Júri</h2>
+
+  <p class="fade-in">A motivação imediata veio de uma necessidade concreta: durante a preparação de um caso, a equipe do CAOJÚRI precisava identificar rapidamente características específicas em um conjunto de fotografias — cores de roupas, objetos presentes, posições relativas de pessoas. O processo manual era lento e sujeito a erros de atenção.</p>
+
+  <p class="fade-in">Ao mesmo tempo, modelos de linguagem multimodais — capazes de processar tanto texto quanto imagens — haviam alcançado um nível de maturidade impressionante. Modelos como o <strong>ViLT (Vision-and-Language Transformer)</strong> da Hugging Face demonstravam capacidade robusta em tarefas de Visual Question Answering (VQA): responder perguntas sobre o conteúdo de imagens.</p>
+
+  <p class="fade-in">A visão do projeto ficou clara: desenvolver uma API REST que recebe uma imagem e uma pergunta, processa ambos com um modelo VQA local e retorna a resposta — tudo rodando em um container Docker, sem dependências externas, sem envio de dados para a nuvem.</p>
+
+  <div class="stat-strip fade-in">
+    <div class="stat-item">
+      <span class="stat-value">100%</span>
+      <span class="stat-label">Processamento<br>Local</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-value">0</span>
+      <span class="stat-label">Envio de dados<br>para APIs externas</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-value">REST</span>
+      <span class="stat-label">Interface via<br>API HTTP</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-value">🐳</span>
+      <span class="stat-label">Deploy em<br>Docker</span>
+    </div>
+  </div>
+
+  <div class="ornament fade-in">— ✦ —</div>
+
+  <!-- ── SEÇÃO 3 ── -->
+  <h2 id="arquitetura" data-num="03 — Arquitetura" class="fade-in">Arquitetura do Sistema: API, Modelo e Container</h2>
+
+  <p class="fade-in">O sistema é composto por três módulos principais, cada um com responsabilidade bem definida:</p>
+
+  <div class="layers-grid fade-in">
+    <div class="layer-card">
+      <span class="layer-icon">🌐</span>
+      <span class="layer-tag">Módulo 1</span>
+      <div class="layer-title">API REST</div>
+      <div class="layer-desc">FastAPI expõe endpoints HTTP para receber imagem + pergunta e retornar a resposta do modelo</div>
+    </div>
+    <div class="layer-card">
+      <span class="layer-icon">🧠</span>
+      <span class="layer-tag">Módulo 2</span>
+      <div class="layer-title">Pipeline do Modelo</div>
+      <div class="layer-desc">Carrega o modelo ViLT pré-treinado e processa imagem + texto para gerar resposta VQA</div>
+    </div>
+    <div class="layer-card">
+      <span class="layer-icon">💻</span>
+      <span class="layer-tag">Módulo 3</span>
+      <div class="layer-title">Cliente HTTP</div>
+      <div class="layer-desc">Script Python que faz requisições POST à API com imagem e pergunta de teste</div>
+    </div>
+    <div class="layer-card">
+      <span class="layer-icon">🐳</span>
+      <span class="layer-tag">Infraestrutura</span>
+      <div class="layer-title">Container Docker</div>
+      <div class="layer-desc">Dockerfile que empacota toda a stack e garante execução isolada e portável</div>
+    </div>
+  </div>
+
+  <h3>Fluxo de Processamento</h3>
+
+  <ol class="flow-steps fade-in">
+    <li>O cliente HTTP envia uma requisição POST para <code>http://localhost:3000/api</code> com dois parâmetros: <code>text</code> (a pergunta) e <code>image</code> (o arquivo de imagem).</li>
+    <li>A API FastAPI recebe a requisição, lê o conteúdo binário da imagem e abre-a com a biblioteca PIL.</li>
+    <li>A API chama o pipeline do modelo, passando a pergunta (string) e a imagem (objeto PIL Image).</li>
+    <li>O modelo ViLT processa ambos — imagem e texto — em conjunto, usando o processador ViltProcessor para preparar os dados e o modelo ViltForQuestionAnswering para gerar a resposta.</li>
+    <li>O modelo retorna o índice da resposta mais provável, que é convertido em texto legível através do mapeamento <code>id2label</code>.</li>
+    <li>A API retorna a resposta em formato JSON: <code>{"Resposta": "gray"}</code>, por exemplo.</li>
+    <li>O cliente recebe e exibe a resposta no terminal.</li>
+  </ol>
+
+  <div class="callout fade-in">
+    <div class="callout-label">Arquitetura Stateless</div>
+    <p>Cada requisição à API é <strong>independente e isolada</strong>. O modelo não armazena histórico de consultas, não mantém sessões persistentes e não grava logs de imagens processadas. Após retornar a resposta, o sistema descarta os dados da requisição — garantindo privacidade total.</p>
+  </div>
+
+  <div class="ornament fade-in">— ✦ —</div>
+
+  <!-- ── SEÇÃO 4 ── -->
+  <h2 id="modelo" data-num="04 — Escolha do Modelo" class="fade-in">Escolha do Modelo: ViLT e Visual Question Answering</h2>
+
+  <p class="fade-in">A escolha do modelo foi guiada por três critérios objetivos: <strong>capacidade VQA</strong>, <strong>disponibilidade open-source</strong> e <strong>viabilidade de execução local</strong>.</p>
+
+  <p class="fade-in">O <strong>ViLT (Vision-and-Language Transformer)</strong> da Dandelin, disponível no Hugging Face Hub, atendeu os três requisitos. Trata-se de um modelo transformer treinado especificamente para tarefas de Visual Question Answering — ou seja, responder perguntas sobre o conteúdo de imagens.</p>
+
+  <div class="tech-grid fade-in">
+    <div class="tech-card huggingface">
+      <span class="card-tag">Hugging Face Hub</span>
+      <div class="card-title">ViLT-B32-VQA</div>
+      <hr class="card-divider">
+      <div class="card-pro">Modelo pré-treinado e fine-tuned para VQA</div>
+      <div class="card-pro">Disponível gratuitamente no Hub</div>
+      <div class="card-pro">Processamento eficiente de imagem + texto</div>
+      <hr class="card-divider">
+      <div class="card-desc">Transformer multimodal que processa visão e linguagem de forma integrada, respondendo perguntas sobre imagens com alta precisão.</div>
+    </div>
+    <div class="tech-card pytorch">
+      <span class="card-tag">Framework</span>
+      <div class="card-title">PyTorch + Transformers</div>
+      <hr class="card-divider">
+      <div class="card-pro">Compatível com PyTorch 2.7+</div>
+      <div class="card-pro">API simplificada via Transformers</div>
+      <div class="card-pro">Execução em CPU ou GPU</div>
+      <hr class="card-divider">
+      <div class="card-desc">Stack completo para deep learning com suporte nativo a modelos multimodais e pipeline de inferência otimizado.</div>
+    </div>
+  </div>
+
+  <p class="fade-in">O modelo é carregado uma única vez na inicialização da API, permanecendo em memória para atender requisições subsequentes. Isso elimina o overhead de carregar o modelo a cada consulta, garantindo latência baixa mesmo em hardware modesto.</p>
+
+  <div class="code-block fade-in">
+    <div class="code-block-header">
+      <div class="code-dots"><span></span><span></span><span></span></div>
+      <span class="code-filename">modelo.py — carregamento e pipeline do ViLT</span>
+      <span class="code-lang">Python</span>
+    </div>
+    <div class="code-body"><pre><span class="tk-kw">from</span> <span class="tk-cls">transformers</span> <span class="tk-kw">import</span> <span class="tk-cls">ViltProcessor</span><span class="tk-pun">,</span> <span class="tk-cls">ViltForQuestionAnswering</span>
+<span class="tk-kw">from</span> <span class="tk-cls">PIL</span> <span class="tk-kw">import</span> <span class="tk-cls">Image</span>
+
+<span class="tk-cmt"># Carrega o processador pré-treinado</span>
+<span class="tk-var">jonhselmo_processor</span> <span class="tk-op">=</span> <span class="tk-cls">ViltProcessor</span><span class="tk-pun">.</span><span class="tk-fn">from_pretrained</span><span class="tk-pun">(</span>
+    <span class="tk-str">"dandelin/vilt-b32-finetuned-vqa"</span>
+<span class="tk-pun">)</span>
+
+<span class="tk-cmt"># Carrega o modelo pré-treinado</span>
+<span class="tk-var">jonhselmo_model</span> <span class="tk-op">=</span> <span class="tk-cls">ViltForQuestionAnswering</span><span class="tk-pun">.</span><span class="tk-fn">from_pretrained</span><span class="tk-pun">(</span>
+    <span class="tk-str">'dandelin/vilt-b32-finetuned-vqa'</span>
+<span class="tk-pun">)</span>
+
+    </div>
+  </div>
+
+  <div class="callout-inline fade-in">
+    <strong>Por que VQA e não OCR ou detecção de objetos?</strong> OCR extrai texto de imagens — útil para documentos, não para análise descritiva. Detecção de objetos identifica e localiza objetos, mas não responde perguntas em linguagem natural. VQA combina visão e linguagem, permitindo perguntas flexíveis e contextuais: <em>"De que cor é a camiseta?"</em>, <em>"Quantas pessoas aparecem?"</em>, <em>"O que a pessoa está segurando?"</em>.
+  </div>
+
+  <div class="ornament fade-in">— ✦ —</div>
+
+  <!-- ── SEÇÃO 5 ── -->
+  <h2 id="onpremise" data-num="05 — On-Premise" class="fade-in">A Decisão On-Premise: Privacidade e Controle</h2>
+
+  <p class="fade-in">A decisão de executar o modelo localmente, sem depender de APIs comerciais de visão computacional (como Google Cloud Vision ou AWS Rekognition), foi técnica e estratégica.</p>
+
+  <h3>Requisitos de Privacidade</h3>
+
+  <p class="fade-in">Imagens processadas no contexto do Tribunal do Júri frequentemente contêm informações sensíveis: rostos de vítimas, cenas de crime, evidências sob sigilo judicial. Enviar essas imagens para servidores de terceiros — mesmo temporariamente — cria riscos inaceitáveis de vazamento, exposição ou uso não autorizado dos dados.</p>
+
+  <p class="fade-in">Com o modelo rodando localmente, <strong>nenhuma imagem sai da infraestrutura do MPMA</strong>. O processamento ocorre integralmente dentro do container Docker, em servidores controlados pelo Ministério Público.</p>
+
+  <h3>Controle de Custos</h3>
+
+  <p class="fade-in">APIs comerciais de visão computacional cobram por requisição. Para um sistema que pode processar centenas ou milhares de imagens em um único caso, os custos se acumulam rapidamente. Com o modelo local, o custo é fixo: o hardware que executa o container, sem tarifação por uso.</p>
+
+  <h3>Independência Tecnológica</h3>
+
+  <p class="fade-in">Depender de APIs externas cria vulnerabilidades: mudanças de preço, descontinuação de serviços, alterações em termos de uso, indisponibilidade temporária. O sistema on-premise garante autonomia total — funciona indefinidamente, sem depender de provedores externos.</p>
+
+  <div class="callout fade-in">
+    <div class="callout-label">Princípio de Soberania de Dados</div>
+    <p>Evidências judiciais são patrimônio do Estado. Processá-las em infraestrutura controlada pelo Ministério Público não é apenas uma decisão técnica — é uma <strong>responsabilidade institucional</strong>. O modelo on-premise garante que dados sensíveis permanecem sob custódia exclusiva do órgão responsável pela investigação e acusação.</p>
+  </div>
+
+  <div class="ornament fade-in">— ✦ —</div>
+
+  <!-- ── SEÇÃO 6 ── -->
+  <h2 id="docker" data-num="06 — Docker" class="fade-in">Deploy em Docker: Isolamento e Portabilidade</h2>
+
+  <p class="fade-in">O deploy do sistema é feito integralmente via Docker, com um Dockerfile que empacota todas as dependências — Python, bibliotecas, modelo pré-treinado — em uma imagem autossuficiente.</p>
+
+  <h3>Vantagens da Containerização</h3>
+
+  <ol class="flow-steps fade-in">
+    <li><strong>Isolamento de ambiente:</strong> O container executa em um ambiente completamente isolado do sistema hospedeiro, evitando conflitos de dependências.</li>
+    <li><strong>Portabilidade:</strong> A mesma imagem Docker roda em qualquer servidor Linux, Windows ou macOS que tenha o Docker instalado — não há diferença entre desenvolvimento, homologação e produção.</li>
+    <li><strong>Reprodutibilidade:</strong> O Dockerfile documenta exatamente como o sistema é construído, garantindo que qualquer pessoa possa recriá-lo de forma idêntica.</li>
+    <li><strong>Facilidade de deploy:</strong> Dois comandos constroem e executam o sistema completo: <code>docker build</code> e <code>docker run</code>.</li>
+  </ol>
+
+  
+  
+  <div class="callout-inline fade-in">
+    <strong>Deploy em produção:</strong> Para uso em produção, o container pode ser executado em um servidor dedicado, com nginx como proxy reverso para SSL/TLS, autenticação via tokens JWT e logging estruturado para auditoria. O modelo permanece o mesmo — apenas a camada de infraestrutura ao redor se adapta ao contexto de produção.
+  </div>
+
+  <div class="ornament fade-in">— ✦ —</div>
+
+  <!-- ── SEÇÃO 7 ── -->
+  <h2 id="demo" data-num="07 — Demonstração" class="fade-in">Demonstração Prática: Análise de Imagens Reais</h2>
+
+  <p class="fade-in">Para validar o sistema, realizamos testes com imagens reais e perguntas descritivas. Os exemplos abaixo demonstram a capacidade do modelo de responder com precisão a perguntas visuais específicas.</p>
+
+  <div class="demo-grid fade-in">
+    <!-- Demo 1 -->
+    <div class="demo-card">
+      <div class="demo-card-header">Exemplo 01 — Análise de Cor de Vestimenta</div>
+      <div class="demo-card-body">
+        <img src="imagem4.jpg" alt="Pessoa com camiseta" />
+        <div class="demo-question">
+          <strong>Pergunta:</strong> "Which color is the t-shirt in the image?"
+        </div>
+        <div class="demo-response">gray</div>
+        <p style="margin-top:16px;font-size:14px;color:var(--ink-light);">
+          O modelo identificou corretamente a cor da camiseta como cinza. Este tipo de análise é crucial em casos onde a descrição de vestimentas pode confirmar ou refutar testemunhos sobre a presença de indivíduos em determinado local e horário.
+        </p>
+      </div>
+    </div>
+
+    <!-- Demo 2 -->
+    <div class="demo-card">
+      <div class="demo-card-header">Exemplo 02 — Análise de Objeto em Brinquedo</div>
+      <div class="demo-card-body">
+        <img src="imagem5.jpeg" alt="Brinquedo com peças coloridas" />
+        <div class="demo-question">
+          <strong>Pergunta:</strong> "Which color is the pig in the image?"
+        </div>
+        <div class="demo-response">purple</div>
+        <p style="margin-top:16px;font-size:14px;color:var(--ink-light);">
+          O modelo identificou a cor roxa (purple) do porquinho no brinquedo. Embora este exemplo use uma imagem não forense, demonstra a capacidade do sistema de identificar cores de objetos específicos mesmo em contextos visuais complexos com múltiplas cores presentes.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <h3>Código do Cliente de Teste</h3>
+
+  <div class="code-block fade-in">
+    <div class="code-block-header">
+      <div class="code-dots"><span></span><span></span><span></span></div>
+      <span class="code-filename">cliente.py — requisição à API</span>
+      <span class="code-lang">Python</span>
+    </div>
+    <div class="code-body"><pre><span class="tk-kw">import</span> <span class="tk-cls">requests</span>
+
+<span class="tk-cmt"># URL da API</span>
+<span class="tk-var">url</span> <span class="tk-op">=</span> <span class="tk-str">"http://localhost:3000/api"</span>
+
+<span class="tk-cmt"># Payload: pergunta em texto</span>
+<span class="tk-var">payload</span> <span class="tk-op">=</span> <span class="tk-pun">{</span><span class="tk-str">'text'</span><span class="tk-pun">:</span> <span class="tk-pun">(</span><span class="tk-bool">None</span><span class="tk-pun">,</span> <span class="tk-str">'Which color is the t-shirt in the image?'</span><span class="tk-pun">)}</span>
+
+<span class="tk-cmt"># Imagem a ser analisada</span>
+<span class="tk-var">file</span> <span class="tk-op">=</span> <span class="tk-pun">[(</span><span class="tk-str">'image'</span><span class="tk-pun">,</span> <span class="tk-fn">open</span><span class="tk-pun">(</span><span class="tk-str">'imagem4.jpg'</span><span class="tk-pun">,</span> <span class="tk-str">'rb'</span><span class="tk-pun">))]</span>
+
+<span class="tk-cmt"># Cabeçalho</span>
+<span class="tk-var">headers</span> <span class="tk-op">=</span> <span class="tk-pun">{</span><span class="tk-str">'accept'</span><span class="tk-pun">:</span> <span class="tk-str">'application/json'</span><span class="tk-pun">}</span>
+
+<span class="tk-cmt"># Faz a requisição POST</span>
+<span class="tk-var">resposta</span> <span class="tk-op">=</span> <span class="tk-var">requests</span><span class="tk-pun">.</span><span class="tk-fn">post</span><span class="tk-pun">(</span><span class="tk-var">url</span><span class="tk-pun">,</span> <span class="tk-attr">headers</span><span class="tk-op">=</span><span class="tk-var">headers</span><span class="tk-pun">,</span> <span class="tk-attr">data</span><span class="tk-op">=</span><span class="tk-var">payload</span><span class="tk-pun">,</span> <span class="tk-attr">files</span><span class="tk-op">=</span><span class="tk-var">file</span><span class="tk-pun">)</span>
+
+<span class="tk-fn">print</span><span class="tk-pun">(</span><span class="tk-var">resposta</span><span class="tk-pun">.</span><span class="tk-var">text</span><span class="tk-pun">)</span>
+<span class="tk-cmt"># Output: {"Resposta":"gray"}</span></pre></div>
+  </div>
+
+  <div class="ornament fade-in">— ✦ —</div>
+
+  <!-- ── SEÇÃO 8 ── -->
+  <h2 id="usecases" data-num="08 — Casos de Uso" class="fade-in">Casos de Uso no Tribunal do Júri</h2>
+
+  <p class="fade-in">A aplicação prática do sistema no contexto do CAOJÚRI vai muito além de demonstrações técnicas. Identificamos cenários concretos onde a análise visual automatizada pode transformar a eficiência do trabalho forense:</p>
+
+  <div class="use-case-grid fade-in">
+    <div class="use-case-card">
+      <div class="use-case-title">
+        <span class="use-case-icon">👕</span>
+        Identificação de Vestimentas
+      </div>
+      <div class="use-case-desc">
+        Em casos onde testemunhas descrevem a roupa de suspeitos, o sistema pode processar rapidamente dezenas de imagens de câmeras de segurança, identificando correspondências de cores e tipos de vestimenta. Exemplo: "Encontre todas as imagens onde aparecem pessoas com camiseta vermelha" — processo que manualmente levaria horas.
+      </div>
+    </div>
+
+    <div class="use-case-card">
+      <div class="use-case-title">
+        <span class="use-case-icon">🔍</span>
+        Análise de Objetos em Cena de Crime
+      </div>
+      <div class="use-case-desc">
+        Fotografias de cena de crime contêm inúmeros detalhes. O sistema pode responder perguntas específicas: "Há alguma arma visível?", "Que objetos estão sobre a mesa?", "Existem marcas de sangue nas paredes?" — permitindo triagem rápida de evidências visuais antes da análise pericial detalhada.
+      </div>
+    </div>
+
+    <div class="use-case-card">
+      <div class="use-case-title">
+        <span class="use-case-icon">🚗</span>
+        Características de Veículos
+      </div>
+      <div class="use-case-desc">
+        Em casos envolvendo veículos (atropelamentos, fugas), o sistema pode analisar imagens para extrair informações: cor do veículo, tipo (sedã, SUV, moto), características distintivas visíveis. Útil para cruzar com testemunhos e identificar veículos suspeitos em registros de câmeras.
+      </div>
+    </div>
+
+    <div class="use-case-card">
+      <div class="use-case-title">
+        <span class="use-case-icon">📊</span>
+        Catalogação Automática de Evidências Visuais
+      </div>
+      <div class="use-case-desc">
+        Grandes volumes de imagens podem ser processados em lote, com o sistema gerando metadados descritivos automaticamente: "imagem contém pessoa", "ambientação interna/externa", "presença de objetos específicos". Isso acelera a organização e indexação do acervo de evidências.
+      </div>
+    </div>
+
+    <div class="use-case-card">
+      <div class="use-case-title">
+        <span class="use-case-icon">⏱️</span>
+        Verificação Temporal via Elementos Visuais
+      </div>
+      <div class="use-case-desc">
+        Perguntas como "Está claro ou escuro na imagem?" podem ajudar a validar alegações sobre horários de eventos. Combinado com análise de sombras, iluminação e outros elementos contextuais, contribui para reconstrução de cronologia de fatos.
+      </div>
+    </div>
+
+    <div class="use-case-card">
+      <div class="use-case-title">
+        <span class="use-case-icon">🎯</span>
+        Suporte a Perícias Complementares
+      </div>
+      <div class="use-case-desc">
+        O sistema não substitui a perícia técnica, mas oferece uma camada adicional de análise. Peritos podem usar o sistema para triagem inicial de grandes volumes de imagens, focando depois sua expertise nos materiais mais relevantes identificados automaticamente.
+      </div>
+    </div>
+  </div>
+
+  <div class="callout fade-in">
+    <div class="callout-label">Limitações e Complementaridade</div>
+    <p>É fundamental ressaltar que o sistema <strong>não substitui a análise pericial humana</strong> nem constitui prova técnica por si só. Trata-se de uma ferramenta de <strong>apoio e triagem</strong>, que acelera processos de identificação e catalogação, mas cujas conclusões devem sempre ser validadas por profissionais especializados. A tecnologia complementa — não substitui — a expertise forense.</p>
+  </div>
+
+  <div class="ornament fade-in">— ✦ —</div>
+
+
+
+  <!-- ── SEÇÃO 9 ── -->
+  <h2 id="conclusao" data-num="09 — Conclusão" class="fade-in">Impacto e Próximos Passos</h2>
+
+  <p class="fade-in">O projeto demonstra que é possível desenvolver e implantar sistemas de inteligência artificial avançados — neste caso, visão computacional com LLM multimodal — sem dependência de infraestrutura de terceiros, sem custos recorrentes proibitivos e sem comprometer a privacidade de dados sensíveis.</p>
+
+  <p class="fade-in">A arquitetura escolhida — modelo open-source, processamento local, deploy em Docker — garante:</p>
+
+  <div class="stat-strip fade-in">
+    <div class="stat-item">
+      <span class="stat-value">🔒</span>
+      <span class="stat-label">Privacidade<br>Garantida</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-value">💰</span>
+      <span class="stat-label">Custo Fixo<br>Zero Tarifação</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-value">🚀</span>
+      <span class="stat-label">Deploy<br>Portátil</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-value">⚖️</span>
+      <span class="stat-label">Soberania<br>de Dados</span>
+    </div>
+  </div>
+
+  <h3>Próximos Passos</h3>
+
+  <ol class="flow-steps fade-in">
+    <li><strong>Ampliação do escopo de perguntas:</strong> Treinar ou fine-tunar o modelo com dados específicos do contexto forense brasileiro, expandindo o vocabulário e a capacidade de resposta a perguntas jurídicas especializadas.</li>
+    <li><strong>Processamento em lote:</strong> Desenvolver interface para upload de múltiplas imagens e execução paralela de análises, com relatório consolidado de resultados.</li>
+    <li><strong>Integração com sistemas do MPMA:</strong> Conectar a API com sistemas internos de gestão de processos e evidências, automatizando a catalogação de imagens à medida que são inseridas nos autos.</li>
+    <li><strong>Suporte a vídeo:</strong> Estender o sistema para processar frames de vídeo, permitindo análise de gravações de câmeras de segurança com identificação automática de momentos relevantes.</li>
+    <li><strong>Interface web amigável:</strong> Desenvolver frontend intuitivo para que promotores e peritos possam fazer perguntas sobre imagens diretamente via navegador, sem necessidade de conhecimento técnico.</li>
+    <li><strong>Auditoria e logging:</strong> Implementar sistema de registro completo de todas as análises realizadas, com timestamps, usuários e resultados, garantindo rastreabilidade para fins processuais.</li>
+  </ol>
+
+  <div class="callout-inline fade-in">
+    <strong>O futuro da perícia visual assistida por IA:</strong> Este projeto representa o primeiro passo de uma jornada mais ampla — a construção de um ecossistema completo de ferramentas de IA forense sob controle do Ministério Público. A tecnologia está madura. A arquitetura é viável. O próximo desafio é a adoção sistemática e a integração nos fluxos de trabalho reais do sistema de justiça.
+  </div>
+
+</article>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <strong>Projeto LLM Multimodal On-Premise</strong> &nbsp;·&nbsp; CAOJÚRI · Ministério Público do Maranhão<br>
+  <span style="font-size:12px; margin-top:8px; display:block;">Stack: Python · FastAPI · PyTorch · Transformers · Docker · ViLT Model</span>
+</footer>
+
+<script>
+  // ── PROGRESS BAR ──
+  const bar = document.getElementById('progress');
+  window.addEventListener('scroll', () => {
+    const h = document.documentElement;
+    const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+    bar.style.width = pct + '%';
+  });
+
+  // ── FADE-IN ON SCROLL ──
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+  }, { threshold: 0.08 });
+
+  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>
